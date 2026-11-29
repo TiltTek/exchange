@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1fade3c94d85e97f24203b2c756ec2277f6bcd9812ce57dd29bf9831a8e705bb -->
+<!-- phil-dev source-sha256=0a62e4304174b581b80a3678b8c71917cfbe724266589392a39b4f6853d6b9b5 -->
 # Écrire un stockage
 
 Une application qui garde ses échanges ailleurs qu'en mémoire ou dans les tables du bundle implémente les stockages.
@@ -29,11 +29,18 @@ période ; `ofMember()`, `latest()` et `eraseMember()` lisent et effacent.
   même étape**, en refusant avec `Refusal::AlreadyHeld` un objet que retient une autre offre ouverte.
 - `close()` fait sortir une offre de `open` seulement tant qu'elle est ouverte, libère ses objets et dit si cet appel
   l'a fait.
+- `lockProposer()` empêche les offres d'un proposant de s'ouvrir côte à côte jusqu'à la fin de la transaction où il
+  s'exécute : un second appel pour le même proposant attend cette fin. `Trades` l'appelle dans sa `Transaction`, puis
+  compte les offres du proposant avec `made()` et ouvre la nouvelle, de sorte que le décompte contre lequel il vérifie
+  l'allocation reste vrai jusqu'à l'écriture de l'offre. Un stockage dans une base de données met à jour une ligne par
+  proposant (`SELECT … FOR UPDATE`, ou un `UPDATE` d'une ligne de verrou insérée d'abord quand elle manque) sur la
+  connexion de la transaction ; un stockage gardé pour un seul processus ne fait rien.
 - `holder()`, `made()`, `due()`, `ofMember()` et `eraseMember()` lisent et effacent.
 
 ## `Transaction` et `Inventory`
 
-Une `Transaction` exécute les étapes d'une acceptation ou d'une contre-offre comme une seule unité ; avec une base de
-données, une de ses transactions. Un `Inventory` dit à qui appartient un objet et s'il peut changer de mains. Il
+Une `Transaction` exécute les étapes d'une acceptation, d'une contre-offre, d'un transfert et d'une réservation réglée
+avec son remboursement comme une seule unité ; avec une base de données, une de ses transactions, où le grand livre de
+points et l'inventaire écrivent aussi. Un `Inventory` dit à qui appartient un objet et s'il peut changer de mains. Il
 déplace ensemble les objets d'un échange accepté, en refusant avec `Refusal::NotOwned` un objet qui n'appartient plus à
 celui qui le donne.
