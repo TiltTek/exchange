@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=655f1590ac20353ee0d56ae6a7ea9c763848bef570a4cfbf6aa2816d12e283b5 -->
+<!-- phil-dev source-sha256=a649e97436f1b71ec4fc4e21ab08d8e7a44f45160ee55e7e2b235c7d19d3964d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,39 @@
 Tous les changements notables de `tilttek/exchange` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.3.0-alpha - 2026-12-11
+
+### Modifié
+
+- `Redemptions` retient les points d'une réservation dans le grand livre, par `Points::hold()`, au lieu de les
+  dépenser : ils quittent le solde disponible du membre et restent dans le total jusqu'à ce que la réservation soit
+  confirmée, et ils sont capturés pour la récompense, ou annulée ou expirée, et ils sont libérés dans leurs lots. Une
+  réservation faite avant se règle par sa dépense, gardée à la confirmation et remboursée sinon.
+- `Reservation::spendingKey()` devient `holdKey()`, la même clé.
+- `Redemptions` et `Trades` vérifient qu'une durée de vie dure à partir d'un instant fixe plutôt que de l'horloge du
+  système, que phil/dev-tools 0.5 interdit hors d'une horloge PSR-20.
+- Exige `tilttek/points` 0.3.0-alpha, publiée en même temps que cette version, pour ses retenues ; les versions
+  antérieures ne sont plus acceptées.
+- L'alias de la branche `main` est `0.3.x-dev`, la version mineure qu'ouvrent ces changements, pour que les paquets qui
+  exigent la 0.3 s'installent à côté de la branche principale.
+
+## 0.2.2-alpha - 2026-11-29
+
+### Sécurité
+
+- `Transfers` écrit les points et la ligne du journal en une seule exécution d'une `Transaction`, dernier argument de
+  son constructeur, et compte de nouveau l'allocation au moment où les points bougent : un échec du journal ne laisse
+  aucun point déplacé sans sa ligne, et deux transferts menés côte à côte sur une base de données ne peuvent plus
+  franchir l'allocation ensemble.
+- `Trade\OfferStore::lockProposer()`, appelée par `Trades` dans sa `Transaction` : une offre et une contre-offre
+  verrouillent les offres du proposant, les comptent de nouveau contre l'allocation et ne s'ouvrent qu'ensuite, afin que
+  deux offres d'un même membre au même moment ne puissent plus franchir toutes deux l'allocation. Une offre s'exécute
+  désormais en une seule exécution de la `Transaction` ; `InMemoryOfferStore` n'a rien à attendre, et un magasin de
+  l'application implémente la méthode.
+- `Redemptions` règle une réservation annulée ou expirée et rend ses points en une seule exécution d'une `Transaction`,
+  dernier argument de son constructeur : un échec du remboursement laisse la réservation ouverte, ses points toujours
+  dus, au lieu de la régler en perdant ses points.
 
 ## 0.2.1-alpha - 2026-11-20
 
