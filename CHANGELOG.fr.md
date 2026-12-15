@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a649e97436f1b71ec4fc4e21ab08d8e7a44f45160ee55e7e2b235c7d19d3964d -->
+<!-- phil-dev source-sha256=25dcf7f2afac0034a46f3a7d61bcad88dff2160085d17753c047490ae28b2280 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `tilttek/exchange` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.4.0-alpha - 2026-12-15
+
+### Ajouté
+
+- Cadeaux (HD25) : `Redemptions::reserve()` et `refusal()` prennent `for`, un autre membre qui reçoit la récompense (un
+  gel de série offert à un ami), payée par celui qui l'offre ; celui qui la reçoit remplit les conditions et compte
+  dans la limite par membre. `Reservation::$recipient`, `holder()` et `withRecipient()` ; `recipient` dans `toArray()`.
+
+### Modifié
+
+- `ReservationStore` : `held()` compte les unités d'un cadeau comme celles de celui qui le reçoit, `ofMember()`
+  retourne aussi les cadeaux reçus, et `eraseMember()` écrit `erased:member` à la place de celui qui le reçoit quand il
+  est effacé. Un magasin de l'application fait de même.
+- Accepte `tilttek/points` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
 
 ## 0.3.0-alpha - 2026-12-11
 
