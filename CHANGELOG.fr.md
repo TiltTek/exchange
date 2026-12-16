@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=25dcf7f2afac0034a46f3a7d61bcad88dff2160085d17753c047490ae28b2280 -->
+<!-- phil-dev source-sha256=d6a343ed024f705989b3c812126b4967ec06e67b4c770edbf9b79a4ed4fc51fb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `tilttek/exchange` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.4.1-alpha - 2026-12-16
+
+### Sécurité
+
+- `Trades::accept()` vérifie le membre avant de rendre une offre déjà acceptée : un autre membre qui la redemande par
+  sa clé est refusé (`Refusal::NotParty`) et ne lit plus l'offre (audit T-7).
+- Exige `tilttek/points` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.4.0-alpha - 2026-12-15
 

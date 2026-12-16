@@ -6,6 +6,14 @@ All notable changes to `tilttek/exchange` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.4.1-alpha - 2026-12-16
+
+### Security
+
+- `Trades::accept()` checks the member before giving back an offer already accepted: another member asking again
+  under its key is refused (`Refusal::NotParty`), and no longer reads the offer (audit T-7).
+- Requires `tilttek/points` 0.4.1-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.4.0-alpha - 2026-12-15
 
 ### Added
